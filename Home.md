@@ -1,51 +1,41 @@
 A software daemon is a background process that runs continuously on a system, often to perform tasks or provide services without direct user interaction. This repository provides a simple API to create and manage running processes, and allows you to bundle processes into pools to be interacted with as a single unit.
 
-Example usage:
+Daemon lets our PHP code start operating system commands, read their output while they run, and group several commands together as one pool.
+
+This is useful when a PHP script needs to supervise another process without waiting for it to finish straight away. For example, we might start a development server, run a build step, or stream the output of several long-running commands into one CLI program.
+
+> [!NOTE]
+> This package can be used on its own with Composer, but is included by default in WebEngine projects, where it is normally used in higher-level commands, such as `gt start`, rather than instantiating `GT\Daemon\Process` from page logic.
+
+## Requirements
+
+Install the package with Composer:
+
+```bash
+composer require phpgt/daemon
+```
+
+The package requires PHP 8.1 or newer and the `pcntl` extension. It also uses PHP's built-in `proc_open` functions, so it needs to run in an environment where process execution is allowed.
+
+## A small example
 
 ```php
-<?php
 use GT\Daemon\Process;
-use GT\Daemon\Pool;
 
-// Create three long-running processes:
-$pingProcess = new Process("ping google.com");
-$infiniteProcess = new Process("while true; do echo 'background...'; sleep 3; done");
-$dateProcess = new Process("while true; do echo $(date -d now); sleep 2; done");
+$process = new Process(PHP_BINARY, "-r", "echo 'Hello from the child process' . PHP_EOL;");
+$process->exec();
 
-// Add all three processes to a pool:
-$pool = new Pool();
-$pool->add("Ping", $pingProcess);
-$pool->add("Loop", $infiniteProcess);
-$pool->add("Date", $dateProcess);
-
-// Start the execution of all processes:
-$pool->exec();
-
-// While processes are running, write their output to the terminal:
-do {
-	echo $pool->read();
-	// Sleep to avoid hogging the CPU.
-	sleep(1);
+while($process->isRunning()) {
+	echo $process->getOutput();
+	usleep(100_000);
 }
-while($pool->numRunning() > 0);
+
+echo $process->getOutput();
+echo "Exit code: " . $process->getExitCode() . PHP_EOL;
 ```
 
-The package uses the capitalised `GT\Daemon` namespace. Composer also registers
-the legacy `Gt\Daemon` namespace for backwards compatibility while dependent
-libraries migrate to the capitalised prefix.
+The command is passed as separate arguments. In the example above, `PHP_BINARY` is the executable, `-r` is the first argument, and the inline PHP code is the second argument.
 
-Outputs something similar to:
+---
 
-```
-[Ping] PING google.com (172.217.169.78) 56(84) bytes of data.
-[Ping] 64 bytes from lhr48s09-in-f14.1e100.net (172.217.169.78): icmp_seq=1 ttl=52 time=8.78 ms
-[Loop] background...
-[Date] Mon 19 Aug 09:58:54 BST 2019
-[Ping] 64 bytes from lhr48s09-in-f14.1e100.net (172.217.169.78): icmp_seq=2 ttl=52 time=8.75 ms
-[Ping] 64 bytes from lhr48s09-in-f14.1e100.net (172.217.169.78): icmp_seq=3 ttl=52 time=8.75 ms
-[Date] Mon 19 Aug 09:58:56 BST 2019
-[Ping] 64 bytes from lhr48s09-in-f14.1e100.net (172.217.169.78): icmp_seq=4 ttl=52 time=8.75 ms
-[Loop] background...
-[Ping] 64 bytes from lhr48s09-in-f14.1e100.net (172.217.169.78): icmp_seq=5 ttl=52 time=8.80 ms
-[Date] Mon 19 Aug 09:58:58 BST 2019
-```
+The [[Start]] page shows how to run one command and read its output.
