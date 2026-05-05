@@ -4,8 +4,8 @@ Example usage:
 
 ```php
 <?php
-use Gt\Daemon\Process;
-use Gt\Daemon\Pool;
+use GT\Daemon\Process;
+use GT\Daemon\Pool;
 
 // Create three long-running processes:
 $pingProcess = new Process("ping google.com");
@@ -29,6 +29,10 @@ do {
 }
 while($pool->numRunning() > 0);
 ```
+
+The package uses the capitalised `GT\Daemon` namespace. Composer also registers
+the legacy `Gt\Daemon` namespace for backwards compatibility while dependent
+libraries migrate to the capitalised prefix.
 
 Outputs something similar to:
 
