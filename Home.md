@@ -38,4 +38,4 @@ The command is passed as separate arguments. In the example above, `PHP_BINARY` 
 
 ---
 
-The [[Start]] page shows how to run one command and read its output.
+The [[overview]] page shows how to run one command and read its output.
