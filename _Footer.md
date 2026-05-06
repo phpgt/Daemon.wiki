@@ -1,0 +1,1 @@
+PHP.GT/Daemon is a separately maintained component of [PHP.GT/WebEngine](https://www.php.gt/webengine).
