@@ -115,3 +115,11 @@ All package exceptions extend `DaemonException`.
 ---
 
 Next, continue with [[Pool]] to run several processes together.
+
+## Reusing a process
+
+After a process has completed, `exec()` can start it again with the same command, working directory and environment. Read any output that is needed before calling `exec()` again. Previous process resources are released, and status and completion state are reset for the new execution.
+
+Completion callbacks remain registered and run once per execution. A callback added after completion runs immediately for that completed execution and remains subscribed to future executions. Calling `exec()` while the process is still running throws `DaemonException`.
+
+For automatic restarts with retained output and a configurable delay, see [[ContinuousPool]].

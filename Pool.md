@@ -11,6 +11,8 @@ $pool->add("numbers", new Process(PHP_BINARY, "numbers.php"));
 $pool->exec();
 ```
 
+For workers that should restart automatically after completion, use [[ContinuousPool]]. The ordinary `Pool` starts each process once.
+
 ## Reading from the pool
 
 `read()` collects standard output from every process and prefixes each line with the process name:

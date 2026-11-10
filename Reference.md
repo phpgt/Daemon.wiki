@@ -119,3 +119,22 @@ These constants map directly to PHP's `SIG*` constants from the `pcntl` extensio
 
 `CommandNotFoundException`
 : Thrown when a process command cannot be started.
+
+## ContinuousPool
+
+`ContinuousPool` extends `Pool` and retains its named output and callback methods. See [[ContinuousPool]] for a complete supervising loop.
+
+`new ContinuousPool(float $restartDelay = 1.0)`
+: Sets the non-negative, finite delay in seconds between observed completion and restart.
+
+`exec(): void`
+: Starts the configured workers and activates supervision. An empty pool remains inactive.
+
+`tick(): void`
+: Polls workers and restarts completed workers whose delay has elapsed, without waiting for a delay or process completion.
+
+`isActive(): bool`
+: Returns whether supervision is active, including while all workers are waiting for restart.
+
+`close(): array`
+: Cancels restarts, stops workers and returns named exit codes. Buffered output remains readable.
